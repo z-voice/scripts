@@ -33,14 +33,17 @@ Durations and times are understood as digits or words: "5 minutes", "an hour and
 
 ## Install
 
-1. In HACS, open the menu, choose **Custom repositories**, and add this repository's URL as
-   type **Integration**.
-2. Install **z-voice** and restart Home Assistant.
-3. Go to **Settings → Devices & services → Add integration**, choose **z-voice**, and submit.
+[![Open z-voice in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=z-voice&repository=scripts&category=integration)
+
+1. Click the button above. It opens z-voice in HACS in your own Home Assistant. Click
+   **Download**, then restart Home Assistant.
+2. Click this button to add the integration, and submit:
+
+   [![Add z-voice](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=z_voice)
 
 That's all. Every command group is on by default.
 
-Home Assistant 2025.8 or later is needed.
+Home Assistant 2025.8 or later and [HACS](https://hacs.xyz) are needed.
 
 ## Options
 
