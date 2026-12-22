@@ -86,7 +86,11 @@ async def home(hass: HomeAssistant, tmp_path: Path) -> dict:
         volume_level=0.5,
     )
     await _entity(
-        hass, "assist_satellite.kitchen_satellite", "idle", device_id=satellite.id
+        hass,
+        "assist_satellite.kitchen_satellite",
+        "idle",
+        device_id=satellite.id,
+        supported_features=1,
     )
     await _entity(
         hass, "light.kitchen_ceiling", "on", area_id=kitchen.id, brightness=200
@@ -435,6 +439,12 @@ PHRASES = {
     "play this in the kitchen too": "ZVoiceMediaMove",
     "play the music everywhere": "ZVoiceMediaMove",
     "stop playing": "ZVoiceMediaControl",
+    "time": "ZVoiceTime",
+    "what time is it": "ZVoiceTime",
+    "the time": "ZVoiceTime",
+    "date": "ZVoiceDate",
+    "what day is it": "ZVoiceDate",
+    "what's the date": "ZVoiceDate",
 }
 
 
@@ -547,13 +557,14 @@ async def test_alarm_rings_until_stopped(hass: HomeAssistant, home: dict) -> Non
 
     async def fake_sleep(seconds: float) -> None:
         # The first alarm wait is released by the test; later ones (the next
-        # day's alarm) never end. Ring gaps pass straight away but yield.
+        # day's alarm) never end. Ring gaps take 30 ms, so the alarm is still
+        # ringing (150 rings, about 4.5 s) when the test says "stop".
         nonlocal long_waits
         if seconds > alarms_module._RING_GAP:
             long_waits += 1
             await (gate if long_waits == 1 else never).wait()
         else:
-            await asyncio.sleep(0)
+            await asyncio.sleep(0.03)
 
     sat = home["satellite"]
     manager = home["entry"].runtime_data.alarms
@@ -561,8 +572,7 @@ async def test_alarm_rings_until_stopped(hass: HomeAssistant, home: dict) -> Non
         await _say(hass, "set an alarm for 7 am every day", sat)
         alarm_id = manager.alarms_for(sat)[0]["id"]
         gate.set()
-        for _ in range(50):
-            await asyncio.sleep(0)
+        await asyncio.sleep(0.1)
         announces = home["calls"]["assist_satellite.announce"]
         assert announces
         assert "Your alarm is going off" in announces[0].data["message"]
@@ -570,8 +580,7 @@ async def test_alarm_rings_until_stopped(hass: HomeAssistant, home: dict) -> Non
         assert await _say(hass, "stop", sat) == "Alarm off."
         assert manager.ringing_ids(sat) == []
         count = len(announces)
-        for _ in range(20):
-            await asyncio.sleep(0)
+        await asyncio.sleep(0.1)
         assert len(announces) == count
         # A daily alarm is set again for the next day.
         remaining = manager.alarms_for(sat)
@@ -774,3 +783,45 @@ async def test_partial_name_not_found(hass: HomeAssistant, home: dict) -> None:
 
 async def test_old_title_renamed(hass: HomeAssistant, home: dict) -> None:
     assert home["entry"].title == "z-voice scripts"
+
+
+async def test_find_phone_by_owner_and_which(hass: HomeAssistant, home: dict) -> None:
+    pixel = async_mock_service(hass, "notify", "mobile_app_pixel_8")
+    hass.states.async_set("person.alex", "home", {"friendly_name": "Alex"})
+    # Two phones, no default: say which ones it knows.
+    assert await _say(hass, "find my phone") == (
+        "Which phone? I know pixel 8 and sams phone."
+    )
+    hass.config_entries.async_update_entry(
+        home["entry"], options={"phone_owners": {"person.alex": ["mobile_app_pixel_8"]}}
+    )
+    await hass.config_entries.async_reload(home["entry"].entry_id)
+    await hass.async_block_till_done()
+    assert await _say(hass, "find alex's phone") == "Ringing alex's phone."
+    assert pixel
+    assert await _say(hass, "find my phone") == (
+        "Which phone? I know Alex's phone and sams phone."
+    )
+
+
+async def test_reminder_on_satellite_without_announce(
+    hass: HomeAssistant, home: dict, no_wait
+) -> None:
+    """A satellite that can't announce falls back to a notification, and says so in the log."""
+    notes = async_mock_service(hass, "persistent_notification", "create")
+    hass.states.async_set(
+        "assist_satellite.kitchen_satellite", "idle", {"supported_features": 0}
+    )
+    await _say(hass, "remind me to check the oven in 1 minute", home["satellite"])
+    await hass.async_block_till_done()
+    assert not home["calls"]["assist_satellite.announce"]
+    assert notes and notes[-1].data["message"] == "Reminder: check the oven"
+
+
+async def test_time_and_date(hass: HomeAssistant, home: dict) -> None:
+    import datetime  # noqa: PLC0415
+
+    now = datetime.datetime(2026, 12, 22, 17, 30, tzinfo=datetime.UTC)
+    with patch("custom_components.z_voice.intents.dt_util.now", return_value=now):
+        assert await _say(hass, "time") == "It's 5:30 PM."
+        assert await _say(hass, "what day is it") == "It's Tuesday, December 22nd."

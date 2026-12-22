@@ -18,6 +18,7 @@ GROUP_PHONE: Final = "phone"
 GROUP_MEDIA: Final = "media"
 GROUP_LIST: Final = "shopping_list"
 GROUP_ALARMS: Final = "alarms"
+GROUP_TIME: Final = "time_date"
 
 GROUPS: Final = (
     GROUP_FAN,
@@ -25,6 +26,7 @@ GROUPS: Final = (
     GROUP_LIGHTS,
     GROUP_TIMED,
     GROUP_WEATHER,
+    GROUP_TIME,
     GROUP_REMINDERS,
     GROUP_ALARMS,
     GROUP_PHONE,
@@ -41,6 +43,8 @@ INTENT_VOLUME_MUTE: Final = "ZVoiceVolumeMute"
 INTENT_LIGHT_STEP: Final = "ZVoiceLightStep"
 INTENT_TIMED_ACTION: Final = "ZVoiceTimedAction"
 INTENT_WEATHER: Final = "ZVoiceWeather"
+INTENT_TIME: Final = "ZVoiceTime"
+INTENT_DATE: Final = "ZVoiceDate"
 INTENT_REMINDER: Final = "ZVoiceReminder"
 INTENT_REMINDER_LIST: Final = "ZVoiceReminderList"
 INTENT_REMINDER_CANCEL: Final = "ZVoiceReminderCancel"
@@ -65,6 +69,8 @@ INTENT_GROUPS: Final = {
     INTENT_LIGHT_STEP: GROUP_LIGHTS,
     INTENT_TIMED_ACTION: GROUP_TIMED,
     INTENT_WEATHER: GROUP_WEATHER,
+    INTENT_TIME: GROUP_TIME,
+    INTENT_DATE: GROUP_TIME,
     INTENT_REMINDER: GROUP_REMINDERS,
     INTENT_REMINDER_LIST: GROUP_REMINDERS,
     INTENT_REMINDER_CANCEL: GROUP_REMINDERS,
@@ -91,6 +97,7 @@ CONF_VOLUME_STEP: Final = "volume_step"
 CONF_WEATHER_ENTITY: Final = "weather_entity"
 CONF_TODO_ENTITY: Final = "todo_entity"
 CONF_DEFAULT_PHONE: Final = "default_phone"
+CONF_PHONE_OWNERS: Final = "phone_owners"
 CONF_TTS_ENTITY: Final = "tts_entity"
 CONF_ALARM_RING_MINUTES: Final = "alarm_ring_minutes"
 CONF_SNOOZE_MINUTES: Final = "snooze_minutes"

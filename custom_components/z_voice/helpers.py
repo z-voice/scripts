@@ -16,8 +16,12 @@ from homeassistant.helpers import (
     entity_registry as er,
     intent,
 )
+from homeassistant.util import slugify
 
 _LOGGER = logging.getLogger(__name__)
+
+# AssistSatelliteEntityFeature.ANNOUNCE, without importing the voice stack.
+_SATELLITE_ANNOUNCE = 1
 
 # Indirection so tests can skip the wait.
 _sleep = asyncio.sleep
@@ -173,6 +177,13 @@ async def async_speak_to_origin(
     `tts.speak` on the satellite's speaker, then a persistent notification.
     """
     for satellite in device_entities(hass, origin.device_id, "assist_satellite"):
+        state = hass.states.get(satellite)
+        features = (
+            int(state.attributes.get("supported_features", 0) or 0) if state else 0
+        )
+        if not features & _SATELLITE_ANNOUNCE:
+            _LOGGER.debug("%s can't announce; trying its speaker", satellite)
+            continue
         try:
             await hass.services.async_call(
                 "assist_satellite",
@@ -202,6 +213,12 @@ async def async_speak_to_origin(
         else:
             return True
 
+    _LOGGER.warning(
+        "Couldn't speak %r on the satellite (device %s): it can't announce and has "
+        "no speaker with text-to-speech. Sent a notification instead",
+        message,
+        origin.device_id,
+    )
     await hass.services.async_call(
         "persistent_notification",
         "create",
@@ -313,3 +330,23 @@ def fuzzy_entities(
             if all(_same(w, words) for w in wanted):
                 found.append(state)
     return found
+
+
+@callback
+def phones(hass: HomeAssistant) -> dict[str, str]:
+    """Companion app phones: notify service name -> the phone's name in Home Assistant."""
+    services = {
+        name
+        for name in hass.services.async_services().get("notify", {})
+        if name.startswith("mobile_app_")
+    }
+    named: dict[str, str] = {}
+    for device in dr.async_get(hass).devices.values():
+        if not any(domain == "mobile_app" for domain, _ in device.identifiers):
+            continue
+        service = f"mobile_app_{slugify(device.name or '')}"
+        if service in services:
+            named[service] = device.name_by_user or device.name or service
+    for service in services - named.keys():
+        named[service] = service.removeprefix("mobile_app_").replace("_", " ")
+    return dict(sorted(named.items(), key=lambda item: item[1].lower()))

@@ -274,6 +274,28 @@ intents:
           day: tomorrow
           question: rain
 
+  # 5b. Time and date -------------------------------------------------------------
+  ZVoiceTime:
+    data:
+      - sentences:
+          - "time"
+          - "[the] [current] time [please]"
+          - "<zv_what_is> the [current] time [now|please]"
+          - "what time is it [now|right now|please]"
+          - "(tell|give) me the time"
+          - "do you (know|have) the time"
+
+  ZVoiceDate:
+    data:
+      - sentences:
+          - "date"
+          - "[the] date [today|please]"
+          - "<zv_what_is> (the date|today's date|todays date) [today]"
+          - "what day is (it|today) [today]"
+          - "<zv_what_is> today"
+          - "what's the day [today]"
+          - "(tell|give) me the date"
+
   # 6. Spoken reminders -----------------------------------------------------------
   ZVoiceReminder:
     data:

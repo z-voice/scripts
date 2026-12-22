@@ -19,6 +19,7 @@ Commands without a room or speaker name use the room of the satellite you are ta
 | Dimming | "dim the lights", "brighten the lights", "dim the kitchen lights" | `light.turn_on` with `brightness_step_pct` (−25 / +25). Dimming only touches lights that are on |
 | Timed actions | "turn on the porch light for 10 minutes", "turn off the heater for an hour", "run the fan for 20 minutes" | Lights, switches, fans, covers and input booleans: acts now, reverts afterwards |
 | Weather | "what's the weather", "what's the forecast", "will it rain today", "what's tomorrow's weather" | Current temperature plus the day's condition, high, low and chance of rain, from `weather.get_forecasts` |
+| Time and date | "time", "what time is it", "date", "what day is it" | "It's 5:30 PM." / "It's Tuesday, December 22nd." |
 | Reminders | "remind me to call mom in 20 minutes", "remind me to take the bins out at 7 pm", "what are my reminders", "cancel my reminder to call mom" | Says "Reminder: call your mom" on the same satellite at that time |
 | Alarms | "wake me up at 7", "set an alarm for 6:30 on weekdays", "stop", "snooze", "what alarms do I have", "cancel my 7 am alarm" | Rings on the satellite it was set on until you say stop or snooze. Repeats on weekdays, weekends, every day or named days |
 | Find my phone | "find my phone", "where's my phone", "find Sam's phone", "ring Sam's phone" | Rings a phone with the Home Assistant Companion app, even on silent |
@@ -37,11 +38,14 @@ Durations and times are understood as digits or words: "5 minutes", "an hour and
 
 1. Click the button above. It opens z-voice in the Marketplace of your own Home Assistant.
    Click **Download**, then restart Home Assistant.
-2. Click this button to add the integration, and submit:
+2. Click this button to add the integration, tick the commands you want, and submit:
 
    [![Add z-voice scripts](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=z_voice)
 
-That's all. Every command group is on by default.
+That's all. Every command group is ticked by default; change them any time under **Configure**.
+
+If your satellites run firmware that handles alarms or reminders on the device itself (for
+example echo-dot-assist), untick **Alarms** and **Reminders** so the two don't clash.
 
 If the first button doesn't open it, go to **Settings → Marketplace**, select **Add from link**,
 enter `z-voice/scripts`, and select **Add**. The first time you use the Marketplace, Home
@@ -57,8 +61,10 @@ Open **Settings → Devices & services → z-voice → Configure** to:
 - turn each command group on or off;
 - change the fan speed percentages, the dim and brighten steps, how far louder and quieter
   move the volume, how long an alarm rings and how long snooze lasts;
-- choose the weather entity, the shopping list, the phone that "find my phone" rings, and the
-  text-to-speech engine used when a satellite can't announce reminders itself.
+- under **Phones**, pick each person's phone from a list of your phones' real names, and the phone
+  "find my phone" rings when nobody's name is said;
+- choose the weather entity, the shopping list, and the text-to-speech engine used when a
+  satellite can't announce reminders itself.
 
 Anything left empty is picked for you: the first weather entity; `todo.shopping_list` or a list
 with shopping or grocery in its name; the only phone, if there is one.
@@ -140,8 +146,9 @@ an LLM conversation agent that uses the Assist API can call them too.
   (`command_volume_level`) and sends a notification on the alarm stream. The first time, the app
   asks for the permission it uses for Do Not Disturb. iPhone: z-voice sends a critical alert,
   which you must allow in the Companion app's notification settings. With more than one phone and
-  no default chosen, z-voice asks whose phone you mean. A name is matched to a person's tracked
-  phone, then to the phone's name.
+  no default chosen, z-voice asks which one and names the phones it knows. "Find Sam's phone"
+  uses the phone chosen for Sam under **Phones**, then the phone Sam's person profile tracks, then
+  a phone whose name contains "Sam".
 - **Media**: "pause" picks a player that is playing in your room, then one playing anywhere in
   the house, then the satellite's own speaker.
 - Lights, fans, switches, covers and media players must be exposed to Assist; the satellite's

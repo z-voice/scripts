@@ -30,6 +30,7 @@ from .const import (
     CONF_FAN_HIGH,
     CONF_FAN_LOW,
     CONF_FAN_MEDIUM,
+    CONF_PHONE_OWNERS,
     CONF_SNOOZE_MINUTES,
     CONF_TODO_ENTITY,
     CONF_VOLUME_STEP,
@@ -38,6 +39,7 @@ from .const import (
     INTENT_ALARM_LIST,
     INTENT_ALARM_SET,
     INTENT_ALARM_STOP,
+    INTENT_DATE,
     INTENT_FAN_SPEED,
     INTENT_FAN_STEP,
     INTENT_FIND_PHONE,
@@ -50,6 +52,7 @@ from .const import (
     INTENT_REMINDER_CANCEL,
     INTENT_REMINDER_LIST,
     INTENT_SLEEP_TIMER,
+    INTENT_TIME,
     INTENT_TIMED_ACTION,
     INTENT_VOLUME_MUTE,
     INTENT_VOLUME_SET,
@@ -65,6 +68,7 @@ from .helpers import (
     find_area,
     friendly_name,
     fuzzy_entities,
+    phones,
     query_words,
     resolve_origin,
     satellite_media_player,
@@ -774,6 +778,40 @@ class WeatherHandler(ZVoiceIntentHandler):
         return f"No, rain isn't expected {when}. Expect {_condition(entry.get('condition'))}."
 
 
+# --- 5b. Time and date ---------------------------------------------------------
+
+_ORDINAL = {1: "st", 2: "nd", 3: "rd", 21: "st", 22: "nd", 23: "rd", 31: "st"}
+
+
+class TimeHandler(ZVoiceIntentHandler):
+    """Say the time, for "time" on its own as well as "what time is it"."""
+
+    intent_type = INTENT_TIME
+    description = "Says the current time."
+
+    async def async_handle_intent(
+        self, intent_obj: intent.Intent
+    ) -> intent.IntentResponse:
+        """Say the time."""
+        now = dt_util.now()
+        return self.reply(intent_obj, f"It's {speak_time(now, now)}.")
+
+
+class DateHandler(ZVoiceIntentHandler):
+    """Say the day and date."""
+
+    intent_type = INTENT_DATE
+    description = "Says today's day of the week and date."
+
+    async def async_handle_intent(
+        self, intent_obj: intent.Intent
+    ) -> intent.IntentResponse:
+        """Say the date."""
+        now = dt_util.now()
+        day = f"{now.day}{_ORDINAL.get(now.day, 'th')}"
+        return self.reply(intent_obj, f"It's {now:%A}, {now:%B} {day}.")
+
+
 # --- 6. Spoken reminders ------------------------------------------------------
 
 
@@ -1111,14 +1149,6 @@ class AlarmListHandler(ZVoiceIntentHandler):
 _MY = {"my", "me", "mine", "the", "a", "our"}
 
 
-def _mobile_services(hass: HomeAssistant) -> list[str]:
-    return sorted(
-        name
-        for name in hass.services.async_services().get("notify", {})
-        if name.startswith("mobile_app_")
-    )
-
-
 def _device_for_service(hass: HomeAssistant, service: str) -> dr.DeviceEntry | None:
     for device in dr.async_get(hass).devices.values():
         if not any(domain == "mobile_app" for domain, _ in device.identifiers):
@@ -1128,39 +1158,75 @@ def _device_for_service(hass: HomeAssistant, service: str) -> dr.DeviceEntry | N
     return None
 
 
-def _services_for_person(hass: HomeAssistant, spoken: str) -> list[str]:
-    """Phones that belong to a person, matched via their device trackers, then by name."""
+def _person_matches(person: State, wanted: str) -> bool:
+    person_slug = slugify(str(person.attributes.get("friendly_name") or person.name))
+    return wanted in (
+        person_slug,
+        person_slug.split("_")[0],
+        person.entity_id.split(".")[1],
+    )
+
+
+def _services_for_person(
+    hass: HomeAssistant, spoken: str, owners: dict[str, list[str]] | None = None
+) -> list[str]:
+    """Phones for a spoken name.
+
+    In order: the phones chosen for that person in the options, the phones the
+    person tracks, then phones whose own name contains the word ("pixel").
+    """
     wanted = slugify(re.sub(r"('s|s')$", "", spoken.strip()))
-    available = set(_mobile_services(hass))
+    available = phones(hass)
     found: list[str] = []
-    ent_reg = er.async_get(hass)
-    dev_reg = dr.async_get(hass)
-    for person in hass.states.async_all("person"):
-        person_slug = slugify(
-            str(person.attributes.get("friendly_name") or person.name)
-        )
-        if wanted not in (
-            person_slug,
-            person_slug.split("_")[0],
-            person.entity_id.split(".")[1],
-        ):
-            continue
-        for tracker in person.attributes.get("device_trackers", []) or []:
-            entry = ent_reg.async_get(tracker)
-            if (
-                entry
-                and entry.device_id
-                and (device := dev_reg.async_get(entry.device_id))
-            ):
-                service = f"mobile_app_{slugify(device.name or '')}"
-                if service in available and service not in found:
-                    found.append(service)
+    people = [p for p in hass.states.async_all("person") if _person_matches(p, wanted)]
+    for person in people:
+        for service in (owners or {}).get(person.entity_id, []):
+            if service in available and service not in found:
+                found.append(service)
     if not found:
-        found = [s for s in sorted(available) if wanted and wanted in s]
+        ent_reg = er.async_get(hass)
+        dev_reg = dr.async_get(hass)
+        for person in people:
+            for tracker in person.attributes.get("device_trackers", []) or []:
+                entry = ent_reg.async_get(tracker)
+                if (
+                    entry
+                    and entry.device_id
+                    and (device := dev_reg.async_get(entry.device_id))
+                ):
+                    service = f"mobile_app_{slugify(device.name or '')}"
+                    if service in available and service not in found:
+                        found.append(service)
+    if not found and wanted:
+        found = [
+            service
+            for service, label in available.items()
+            if wanted in service or wanted in slugify(label)
+        ]
     if not found and wanted.endswith("s"):
         # "sams phone" without an apostrophe.
-        return _services_for_person(hass, wanted[:-1]) if len(wanted) > 2 else []
+        return (
+            _services_for_person(hass, wanted[:-1], owners) if len(wanted) > 2 else []
+        )
     return found
+
+
+def _phone_names(
+    hass: HomeAssistant, available: dict[str, str], owners: dict[str, list[str]]
+) -> list[str]:
+    """Speakable names for phones: "Sam's phone" when an owner is set, else its name."""
+    names = []
+    for service, label in available.items():
+        owner = next(
+            (
+                friendly_name(hass.states.get(person), person)
+                for person, services in owners.items()
+                if service in services
+            ),
+            None,
+        )
+        names.append(f"{owner}'s phone" if owner else label)
+    return names
 
 
 class FindPhoneHandler(ZVoiceIntentHandler):
@@ -1184,23 +1250,26 @@ class FindPhoneHandler(ZVoiceIntentHandler):
         if person and person.lower() in _MY:
             person = None
 
+        available = phones(hass)
+        owners = self.option(CONF_PHONE_OWNERS) or {}
+        if not available:
+            raise SpeakError("No phones with the Home Assistant app are set up.")
         if person:
-            services = _services_for_person(hass, person)
+            services = _services_for_person(hass, person, owners)
             if not services:
-                raise SpeakError(f"I couldn't find a phone for {person}.")
+                known = join_words(_phone_names(hass, available, owners))
+                raise SpeakError(
+                    f"I couldn't find a phone for {person}. I know {known}."
+                )
         else:
-            available = _mobile_services(hass)
             default = self.option(CONF_DEFAULT_PHONE)
             if default and default in available:
                 services = [default]
             elif len(available) == 1:
-                services = available
-            elif not available:
-                raise SpeakError("No phones with the Home Assistant app are set up.")
+                services = list(available)
             else:
-                raise SpeakError(
-                    "Whose phone? Say, find Sam's phone, or choose a default phone in the z-voice scripts options."
-                )
+                known = join_words(_phone_names(hass, available, owners))
+                raise SpeakError(f"Which phone? I know {known}.")
 
         for service in services:
             await self._ring(hass, service)
@@ -1622,6 +1691,8 @@ HANDLERS: tuple[type[ZVoiceIntentHandler], ...] = (
     LightStepHandler,
     TimedActionHandler,
     WeatherHandler,
+    TimeHandler,
+    DateHandler,
     ReminderHandler,
     ReminderListHandler,
     ReminderCancelHandler,

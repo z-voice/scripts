@@ -4,7 +4,20 @@
     "step": {
       "user": {
         "title": "Add z-voice scripts",
-        "description": "z-voice scripts adds the everyday Alexa commands that Assist is missing. After adding it, open Configure to choose which commands are on and change their defaults."
+        "description": "Choose the commands to add. You can change this later under Configure.\n\nIf your satellites run firmware that already handles alarms or reminders on the device (for example echo-dot-assist), untick those so the two don't clash.",
+        "data": {
+          "fan": "Fan speeds (high, medium, low)",
+          "volume": "Volume 1 to 10, louder, quieter, mute",
+          "lights": "Dim and brighten the lights in this room",
+          "timed": "Turn something on or off for a while",
+          "weather": "Daily weather forecast",
+          "time_date": "Time and date (\"time\", \"what day is it\")",
+          "reminders": "Spoken reminders (set, list, cancel)",
+          "alarms": "Alarms (wake me up, snooze, stop, repeat on weekdays)",
+          "phone": "Find my phone",
+          "media": "Pause, next song, what's playing, sleep timer, move music to another room",
+          "shopping_list": "Shopping and grocery list"
+        }
       }
     },
     "abort": {
@@ -20,13 +33,14 @@
         "sections": {
           "commands": {
             "name": "Commands",
-            "description": "Turn off any group you don't want; its sentences are removed too.",
+            "description": "Turn off any group you don't want; its sentences are removed too. If your satellites already handle alarms or reminders themselves (for example echo-dot-assist), turn those off here.",
             "data": {
               "fan": "Fan speeds (high, medium, low)",
               "volume": "Volume 1 to 10, louder, quieter, mute",
               "lights": "Dim and brighten the lights in this room",
               "timed": "Turn something on or off for a while",
               "weather": "Daily weather forecast",
+              "time_date": "Time and date (\"time\", \"what day is it\")",
               "reminders": "Spoken reminders (set, list, cancel)",
               "alarms": "Alarms (wake me up, snooze, stop, repeat on weekdays)",
               "phone": "Find my phone",
@@ -75,19 +89,27 @@
               "snooze_minutes": "Used when you just say snooze."
             }
           },
+          "phones": {
+            "name": "Phones for \"find my phone\"",
+            "description": "Choose each person's phone, so \"find Sam's phone\" rings the right one. People without a choice are matched to the phones their person profile tracks.",
+            "data": {
+              "default_phone": "Phone for \"find my phone\""
+            },
+            "data_description": {
+              "default_phone": "Rung when nobody's name is said. Empty: the only phone, if there is just one."
+            }
+          },
           "defaults": {
             "name": "Defaults",
             "description": "Leave empty to let z-voice pick.",
             "data": {
               "weather_entity": "Weather",
               "todo_entity": "Shopping list",
-              "default_phone": "Phone for \"find my phone\"",
               "tts_entity": "Text-to-speech for reminders"
             },
             "data_description": {
               "weather_entity": "Used for the forecast. Empty: the first weather entity.",
               "todo_entity": "Where grocery and shopping items go. Empty: todo.shopping_list, or a list named shopping or grocery.",
-              "default_phone": "Rung when nobody's name is said. Empty: the only phone, if there is just one.",
               "tts_entity": "Only used when a satellite can't announce reminders itself. Empty: the first text-to-speech entity."
             }
           }
