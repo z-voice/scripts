@@ -284,6 +284,14 @@ async def test_weather(hass: HomeAssistant, home: dict) -> None:
             await _say(hass, "will it rain tomorrow")
             == "No, rain isn't expected tomorrow."
         )
+        assert await _say(hass, "tomorrow's forecast") == (
+            "Tomorrow, expect sunshine with a high of 61 and a low of 45."
+        )
+        assert (await _say(hass, "weather")).startswith("Right now it's 54 degrees")
+        assert (await _say(hass, "forecast")).startswith("Right now it's 54 degrees")
+        assert await _say(hass, "temperature") == (
+            "It's 54 degrees outside. Today, a high of 58 and a low of 47."
+        )
 
 
 async def test_reminder(hass: HomeAssistant, home: dict, no_wait) -> None:
@@ -439,6 +447,14 @@ PHRASES = {
     "play this in the kitchen too": "ZVoiceMediaMove",
     "play the music everywhere": "ZVoiceMediaMove",
     "stop playing": "ZVoiceMediaControl",
+    "weather": "ZVoiceWeather",
+    "forecast": "ZVoiceWeather",
+    "temperature": "ZVoiceWeather",
+    "tomorrow's forecast": "ZVoiceWeather",
+    "forecast for tomorrow": "ZVoiceWeather",
+    "weather tomorrow": "ZVoiceWeather",
+    "what's the temperature outside": "ZVoiceWeather",
+    "how cold is it outside": "ZVoiceWeather",
     "time": "ZVoiceTime",
     "what time is it": "ZVoiceTime",
     "the time": "ZVoiceTime",

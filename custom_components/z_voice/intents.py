@@ -681,7 +681,9 @@ class WeatherHandler(ZVoiceIntentHandler):
         """Slots."""
         return {
             vol.Optional("day"): vol.Any(None, vol.In(["today", "tomorrow"])),
-            vol.Optional("question"): vol.Any(None, vol.In(["summary", "rain"])),
+            vol.Optional("question"): vol.Any(
+                None, vol.In(["summary", "rain", "temperature"])
+            ),
         }
 
     def _weather_entity(self, hass: HomeAssistant) -> str:
@@ -730,6 +732,8 @@ class WeatherHandler(ZVoiceIntentHandler):
 
         if question == "rain":
             return self.reply(intent_obj, self._rain_answer(day, entry, state))
+        if question == "temperature":
+            return self.reply(intent_obj, self._temperature_answer(entry, state))
 
         parts: list[str] = []
         if day == "today" and (temp := state.attributes.get("temperature")) is not None:
@@ -756,6 +760,24 @@ class WeatherHandler(ZVoiceIntentHandler):
         if not parts:
             raise SpeakError("The weather service isn't reporting anything right now.")
         return self.reply(intent_obj, " ".join(parts))
+
+    @staticmethod
+    def _temperature_answer(entry: dict[str, Any] | None, state: State) -> str:
+        temp = state.attributes.get("temperature")
+        parts = []
+        if temp is not None:
+            parts.append(f"It's {_degrees(temp)} degrees outside.")
+        if entry:
+            details = []
+            if entry.get("temperature") is not None:
+                details.append(f"a high of {_degrees(entry['temperature'])}")
+            if entry.get("templow") is not None:
+                details.append(f"a low of {_degrees(entry['templow'])}")
+            if details:
+                parts.append("Today, " + " and ".join(details) + ".")
+        if not parts:
+            raise SpeakError("The weather service isn't reporting a temperature.")
+        return " ".join(parts)
 
     @staticmethod
     def _rain_answer(day: str, entry: dict[str, Any] | None, state: State) -> str:

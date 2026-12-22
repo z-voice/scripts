@@ -18,7 +18,7 @@ Commands without a room or speaker name use the room of the satellite you are ta
 | Volume | "volume 7", "set the volume to 3", "louder", "quieter", "turn it up", "mute", "unmute" | Sets the satellite's own speaker on Alexa's 0–10 scale |
 | Dimming | "dim the lights", "brighten the lights", "dim the kitchen lights" | `light.turn_on` with `brightness_step_pct` (−25 / +25). Dimming only touches lights that are on |
 | Timed actions | "turn on the porch light for 10 minutes", "turn off the heater for an hour", "run the fan for 20 minutes" | Lights, switches, fans, covers and input booleans: acts now, reverts afterwards |
-| Weather | "what's the weather", "what's the forecast", "will it rain today", "what's tomorrow's weather" | Current temperature plus the day's condition, high, low and chance of rain, from `weather.get_forecasts` |
+| Weather | "weather", "forecast", "temperature", "what's the weather", "tomorrow's forecast", "will it rain today", "how cold is it outside" | Current temperature plus the day's condition, high, low and chance of rain, from `weather.get_forecasts` |
 | Time and date | "time", "what time is it", "date", "what day is it" | "It's 5:30 PM." / "It's Tuesday, December 22nd." |
 | Reminders | "remind me to call mom in 20 minutes", "remind me to take the bins out at 7 pm", "what are my reminders", "cancel my reminder to call mom" | Says "Reminder: call your mom" on the same satellite at that time |
 | Alarms | "wake me up at 7", "set an alarm for 6:30 on weekdays", "stop", "snooze", "what alarms do I have", "cancel my 7 am alarm" | Rings on the satellite it was set on until you say stop or snooze. Repeats on weekdays, weekends, every day or named days |

@@ -246,9 +246,33 @@ intents:
           - "<zv_what_is> today's (weather|forecast)"
           - "what's it like outside"
           - "<zv_what_is> the weather going to be [like] today"
+          - "[the] (weather|forecast) [today|now|right now|outside|please]"
+          - "[the] (weather|forecast) for today"
+          - "today's (weather|forecast)"
+          - "(weather|forecast) (report|update)"
+          - "(give|tell) me the (weather|forecast)"
         slots:
           day: today
           question: summary
+      - sentences:
+          - "[the] (weather|forecast) [for] tomorrow"
+          - "tomorrow's (weather|forecast)"
+          - "(weather|forecast) for tomorrow"
+          - "(give|tell) me tomorrow's (weather|forecast)"
+          - "(give|tell) me the (weather|forecast) for tomorrow"
+        slots:
+          day: tomorrow
+          question: summary
+      - sentences:
+          - "[the] [current] temperature [outside|now|right now|please]"
+          - "[the] outside temperature"
+          - "<zv_what_is> the [current] temperature [outside|now|right now|today]"
+          - "<zv_what_is> the outside temperature"
+          - "how (hot|cold|warm|cool) is it outside"
+          - "how (hot|cold|warm|cool) is it (outside|going to be) today"
+        slots:
+          day: today
+          question: temperature
       - sentences:
           - "<zv_what_is> the (weather|forecast) [going to be] [like] (tomorrow|for tomorrow)"
           - "<zv_what_is> tomorrow's (weather|forecast)"
