@@ -33,17 +33,22 @@ Durations and times are understood as digits or words: "5 minutes", "an hour and
 
 ## Install
 
-[![Open z-voice in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=z-voice&repository=scripts&category=integration)
+[![Open z-voice in the Marketplace](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=z-voice&repository=scripts&category=integration)
 
-1. Click the button above. It opens z-voice in HACS in your own Home Assistant. Click
-   **Download**, then restart Home Assistant.
+1. Click the button above. It opens z-voice in the Marketplace of your own Home Assistant.
+   Click **Download**, then restart Home Assistant.
 2. Click this button to add the integration, and submit:
 
    [![Add z-voice](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=z_voice)
 
 That's all. Every command group is on by default.
 
-Home Assistant 2025.8 or later and [HACS](https://hacs.xyz) are needed.
+If the first button doesn't open it, go to **Settings → Marketplace**, select **Add from link**,
+enter `z-voice/scripts`, and select **Add**. The first time you use the Marketplace, Home
+Assistant asks you to accept that community content isn't reviewed by the Home Assistant project.
+
+Home Assistant 2026.11 or later has the Marketplace built in. On earlier versions (2025.8 or
+later), install [HACS](https://hacs.xyz) first; the same button works there.
 
 ## Options
 
