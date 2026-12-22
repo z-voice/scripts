@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Final
 
 DOMAIN: Final = "z_voice"
+ENTRY_TITLE: Final = "z-voice scripts"
 
 # Command groups that can be switched on and off in the options flow.
 GROUP_FAN: Final = "fan"

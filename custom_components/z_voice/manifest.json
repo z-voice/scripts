@@ -1,6 +1,6 @@
 {
   "domain": "z_voice",
-  "name": "z-voice",
+  "name": "z-voice scripts",
   "after_dependencies": [
     "assist_satellite",
     "tts",
@@ -24,5 +24,5 @@
   "issue_tracker": "https://github.com/z-voice/scripts/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.1.1"
+  "version": "0.1.2"
 }

@@ -770,3 +770,7 @@ async def test_partial_name_not_found(hass: HomeAssistant, home: dict) -> None:
     assert await _say(hass, "set the garage fan to high") == (
         "I couldn't find anything called garage."
     )
+
+
+async def test_old_title_renamed(hass: HomeAssistant, home: dict) -> None:
+    assert home["entry"].title == "z-voice scripts"

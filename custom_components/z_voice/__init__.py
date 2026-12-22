@@ -20,6 +20,7 @@ from .const import (
     CONF_TTS_ENTITY,
     CUSTOM_SENTENCES_DIR,
     DEFAULTS,
+    ENTRY_TITLE,
     GROUP_ALARMS,
     GROUP_REMINDERS,
     GROUPS,
@@ -60,6 +61,9 @@ def effective_options(entry: ConfigEntry) -> dict[str, Any]:
 
 async def async_setup_entry(hass: HomeAssistant, entry: ZVoiceConfigEntry) -> bool:
     """Register the enabled intents and install their sentences."""
+    if entry.title == "z-voice":
+        # Entries added before the rename keep their old title otherwise.
+        hass.config_entries.async_update_entry(entry, title=ENTRY_TITLE)
     options = effective_options(entry)
     enabled = {group for group in GROUPS if options.get(group, True)}
 
@@ -140,7 +144,7 @@ def _install_sentences(config_dir: str, intents: set[str]) -> bool:
     content = (
         f"{SENTENCES_MARKER}\n"
         "# Generated from custom_components/z_voice/sentences/en/z_voice.yaml.\n"
-        "# Change the commands in the z-voice options; edits here are overwritten.\n"
+        "# Change the commands in the z-voice scripts options; edits here are overwritten.\n"
         + yaml.safe_dump(bundled, sort_keys=False, allow_unicode=True, width=1000)
     )
     if target.exists() and target.read_text(encoding="utf-8") == content:

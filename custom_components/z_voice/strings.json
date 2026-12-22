@@ -1,21 +1,21 @@
 {
-  "title": "z-voice",
+  "title": "z-voice scripts",
   "config": {
     "step": {
       "user": {
-        "title": "Add z-voice",
-        "description": "z-voice adds the everyday Alexa commands that Assist is missing. After adding it, open Configure to choose which commands are on and change their defaults."
+        "title": "Add z-voice scripts",
+        "description": "z-voice scripts adds the everyday Alexa commands that Assist is missing. After adding it, open Configure to choose which commands are on and change their defaults."
       }
     },
     "abort": {
-      "already_configured": "z-voice is already set up.",
-      "single_instance_allowed": "z-voice is already set up."
+      "already_configured": "z-voice scripts is already set up.",
+      "single_instance_allowed": "z-voice scripts is already set up."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "z-voice options",
+        "title": "z-voice scripts options",
         "description": "Choose which commands are on, and the values they use.",
         "sections": {
           "commands": {

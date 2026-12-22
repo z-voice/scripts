@@ -1199,7 +1199,7 @@ class FindPhoneHandler(ZVoiceIntentHandler):
                 raise SpeakError("No phones with the Home Assistant app are set up.")
             else:
                 raise SpeakError(
-                    "Whose phone? Say, find Sam's phone, or choose a default phone in the z-voice options."
+                    "Whose phone? Say, find Sam's phone, or choose a default phone in the z-voice scripts options."
                 )
 
         for service in services:

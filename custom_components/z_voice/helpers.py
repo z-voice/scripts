@@ -205,7 +205,7 @@ async def async_speak_to_origin(
     await hass.services.async_call(
         "persistent_notification",
         "create",
-        {"title": "z-voice", "message": message},
+        {"title": "z-voice scripts", "message": message},
         blocking=True,
     )
     return False

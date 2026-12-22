@@ -1,4 +1,4 @@
-# z-voice
+# z-voice scripts
 
 A Home Assistant integration that lets Assist voice satellites handle the everyday commands
 people expect from Alexa.
@@ -39,7 +39,7 @@ Durations and times are understood as digits or words: "5 minutes", "an hour and
    Click **Download**, then restart Home Assistant.
 2. Click this button to add the integration, and submit:
 
-   [![Add z-voice](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=z_voice)
+   [![Add z-voice scripts](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=z_voice)
 
 That's all. Every command group is on by default.
 
