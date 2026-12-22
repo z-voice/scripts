@@ -1,0 +1,28 @@
+{
+  "domain": "z_voice",
+  "name": "z-voice",
+  "after_dependencies": [
+    "assist_satellite",
+    "tts",
+    "weather",
+    "todo",
+    "media_player",
+    "fan",
+    "light",
+    "notify",
+    "mobile_app"
+  ],
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": [
+    "conversation",
+    "intent"
+  ],
+  "documentation": "https://github.com/z-voice/scripts",
+  "integration_type": "service",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/z-voice/scripts/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.1.0"
+}

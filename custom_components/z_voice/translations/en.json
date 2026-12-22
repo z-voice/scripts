@@ -1,0 +1,98 @@
+{
+  "title": "z-voice",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add z-voice",
+        "description": "z-voice adds the everyday Alexa commands that Assist is missing. After adding it, open Configure to choose which commands are on and change their defaults."
+      }
+    },
+    "abort": {
+      "already_configured": "z-voice is already set up.",
+      "single_instance_allowed": "z-voice is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "z-voice options",
+        "description": "Choose which commands are on, and the values they use.",
+        "sections": {
+          "commands": {
+            "name": "Commands",
+            "description": "Turn off any group you don't want; its sentences are removed too.",
+            "data": {
+              "fan": "Fan speeds (high, medium, low)",
+              "volume": "Volume 1 to 10, louder, quieter, mute",
+              "lights": "Dim and brighten the lights in this room",
+              "timed": "Turn something on or off for a while",
+              "weather": "Daily weather forecast",
+              "reminders": "Spoken reminders (set, list, cancel)",
+              "alarms": "Alarms (wake me up, snooze, stop, repeat on weekdays)",
+              "phone": "Find my phone",
+              "media": "Pause, next song, what's playing, sleep timer, move music to another room",
+              "shopping_list": "Shopping and grocery list"
+            }
+          },
+          "fan_speeds": {
+            "name": "Fan speeds",
+            "description": "The fan speed each spoken word sets.",
+            "data": {
+              "fan_low": "Low",
+              "fan_medium": "Medium",
+              "fan_high": "High"
+            },
+            "data_description": {
+              "fan_low": "Also used for slow and 1.",
+              "fan_medium": "Also used for half and 2.",
+              "fan_high": "Also used for fast, max and 3."
+            }
+          },
+          "lighting": {
+            "name": "Dimming",
+            "description": "How far one dim or brighten moves the lights.",
+            "data": {
+              "dim_step": "Dim by",
+              "brighten_step": "Brighten by"
+            }
+          },
+          "volume_settings": {
+            "name": "Volume",
+            "description": "How far louder and quieter move the volume.",
+            "data": {
+              "volume_step": "Steps on the 1 to 10 scale"
+            }
+          },
+          "alarm_settings": {
+            "name": "Alarms",
+            "description": "How alarms ring.",
+            "data": {
+              "alarm_ring_minutes": "Ring for",
+              "snooze_minutes": "Snooze for"
+            },
+            "data_description": {
+              "alarm_ring_minutes": "An alarm nobody stops goes quiet after this long.",
+              "snooze_minutes": "Used when you just say snooze."
+            }
+          },
+          "defaults": {
+            "name": "Defaults",
+            "description": "Leave empty to let z-voice pick.",
+            "data": {
+              "weather_entity": "Weather",
+              "todo_entity": "Shopping list",
+              "default_phone": "Phone for \"find my phone\"",
+              "tts_entity": "Text-to-speech for reminders"
+            },
+            "data_description": {
+              "weather_entity": "Used for the forecast. Empty: the first weather entity.",
+              "todo_entity": "Where grocery and shopping items go. Empty: todo.shopping_list, or a list named shopping or grocery.",
+              "default_phone": "Rung when nobody's name is said. Empty: the only phone, if there is just one.",
+              "tts_entity": "Only used when a satellite can't announce reminders itself. Empty: the first text-to-speech entity."
+            }
+          }
+        }
+      }
+    }
+  }
+}

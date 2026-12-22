@@ -1,0 +1,458 @@
+# z-voice sentences (English).
+#
+# Home Assistant does not read this folder by itself. When z-voice starts it copies
+# this file to <config>/custom_sentences/en/z_voice.yaml, keeping only the command
+# groups switched on in its options, and reloads the conversation agent.
+# Custom sentences take priority over Home Assistant's built-in ones.
+language: en
+
+intents:
+  # 1. Fan speed presets ------------------------------------------------------
+  ZVoiceFanSpeed:
+    data:
+      - sentences:
+          - "set <zv_the> {name} [fan] [speed] to {zv_fan_speed:speed} [speed]"
+          - "turn <zv_the> {name} [fan] (on|up|down) [to] {zv_fan_speed:speed}"
+          - "turn on <zv_the> {name} [fan] (on|to) {zv_fan_speed:speed}"
+          - "put <zv_the> {name} [fan] on {zv_fan_speed:speed}"
+        requires_context:
+          domain: fan
+      - sentences:
+          - "set <zv_the> {area} fan [speed] to {zv_fan_speed:speed} [speed]"
+          - "turn <zv_the> {area} fan (on|up|down) [to] {zv_fan_speed:speed}"
+          - "turn on <zv_the> {area} fan (on|to) {zv_fan_speed:speed}"
+          - "set <zv_the> fan in <zv_the> {area} to {zv_fan_speed:speed} [speed]"
+      - sentences:
+          - "set <zv_the> fan [speed] to {zv_fan_speed:speed} [speed]"
+          - "turn <zv_the> fan (on|up|down) [to] {zv_fan_speed:speed}"
+          - "turn on <zv_the> fan (on|to) {zv_fan_speed:speed}"
+          - "fan [speed] [to] {zv_fan_speed:speed}"
+
+  ZVoiceFanStep:
+    data:
+      - sentences:
+          - "turn <zv_the> {name} [fan] up"
+          - "turn up <zv_the> {name} [fan]"
+          - "speed up <zv_the> {name} [fan]"
+        requires_context:
+          domain: fan
+        slots:
+          direction: up
+      - sentences:
+          - "turn <zv_the> {name} [fan] down"
+          - "turn down <zv_the> {name} [fan]"
+          - "slow down <zv_the> {name} [fan]"
+        requires_context:
+          domain: fan
+        slots:
+          direction: down
+      - sentences:
+          - "turn <zv_the> {area} fan up"
+          - "turn up <zv_the> {area} fan"
+          - "speed up <zv_the> {area} fan"
+        slots:
+          direction: up
+      - sentences:
+          - "turn <zv_the> {area} fan down"
+          - "turn down <zv_the> {area} fan"
+          - "slow down <zv_the> {area} fan"
+        slots:
+          direction: down
+      - sentences:
+          - "turn <zv_the> fan up"
+          - "turn up <zv_the> fan"
+          - "speed up <zv_the> fan"
+          - "(increase|raise) <zv_the> fan speed"
+          - "faster fan"
+        slots:
+          direction: up
+      - sentences:
+          - "turn <zv_the> fan down"
+          - "turn down <zv_the> fan"
+          - "slow down <zv_the> fan"
+          - "(decrease|lower|reduce) <zv_the> fan speed"
+          - "slower fan"
+        slots:
+          direction: down
+
+  # 2. Volume on a 1-10 scale --------------------------------------------------
+  ZVoiceVolumeSet:
+    data:
+      - sentences:
+          - "volume [to] [level] {zv_volume_level:volume_level}"
+          - "set <zv_the> volume [level] [to] {zv_volume_level:volume_level}"
+          - "change <zv_the> volume to {zv_volume_level:volume_level}"
+          - "turn <zv_the> volume [up|down] to {zv_volume_level:volume_level}"
+          - "turn (it|<zv_the> volume) (up|down) to {zv_volume_level:volume_level}"
+
+  ZVoiceVolumeStep:
+    data:
+      - sentences:
+          - "louder"
+          - "[be] louder [please]"
+          - "turn it up"
+          - "turn up <zv_the> (volume|sound|music)"
+          - "turn <zv_the> (volume|sound|music) up"
+          - "volume up"
+          - "(increase|raise) <zv_the> volume"
+          - "speak up"
+        slots:
+          direction: up
+      - sentences:
+          - "quieter"
+          - "[be] (quieter|softer) [please]"
+          - "turn it down"
+          - "turn down <zv_the> (volume|sound|music)"
+          - "turn <zv_the> (volume|sound|music) down"
+          - "volume down"
+          - "(decrease|lower|reduce) <zv_the> volume"
+        slots:
+          direction: down
+
+  ZVoiceVolumeMute:
+    data:
+      - sentences:
+          - "mute"
+          - "mute <zv_the> (speaker|volume|sound|music)"
+          - "mute (it|yourself)"
+        slots:
+          mute: "on"
+      - sentences:
+          - "unmute"
+          - "un mute"
+          - "unmute <zv_the> (speaker|volume|sound|music)"
+          - "unmute (it|yourself)"
+        slots:
+          mute: "off"
+
+  # 3. Dim and brighten, defaulting to the satellite's room --------------------
+  ZVoiceLightStep:
+    data:
+      - sentences:
+          - "dim <zv_the> [lights|light|lighting]"
+          - "turn down <zv_the> (lights|light|lighting)"
+          - "turn <zv_the> (lights|light|lighting) down"
+          - "make it darker [in here]"
+          - "darker"
+          - "lower <zv_the> lights"
+        slots:
+          direction: down
+      - sentences:
+          - "dim <zv_the> {area} [lights|light|lighting]"
+          - "dim <zv_the> (lights|light|lighting) in <zv_the> {area}"
+          - "turn down <zv_the> {area} (lights|light|lighting)"
+          - "turn <zv_the> {area} (lights|light|lighting) down"
+          - "turn down <zv_the> (lights|light|lighting) in <zv_the> {area}"
+        slots:
+          direction: down
+      - sentences:
+          - "dim <zv_the> {name}"
+        requires_context:
+          domain: light
+        slots:
+          direction: down
+      - sentences:
+          - "brighten <zv_the> [lights|light|lighting]"
+          - "turn up <zv_the> (lights|light|lighting)"
+          - "turn <zv_the> (lights|light|lighting) up"
+          - "make it brighter [in here]"
+          - "brighter"
+          - "raise <zv_the> lights"
+        slots:
+          direction: up
+      - sentences:
+          - "brighten <zv_the> {area} [lights|light|lighting]"
+          - "brighten <zv_the> (lights|light|lighting) in <zv_the> {area}"
+          - "turn up <zv_the> {area} (lights|light|lighting)"
+          - "turn <zv_the> {area} (lights|light|lighting) up"
+          - "turn up <zv_the> (lights|light|lighting) in <zv_the> {area}"
+        slots:
+          direction: up
+      - sentences:
+          - "brighten <zv_the> {name}"
+        requires_context:
+          domain: light
+        slots:
+          direction: up
+
+  # 4. Timed device actions -----------------------------------------------------
+  ZVoiceTimedAction:
+    data:
+      - sentences:
+          - "turn on <zv_the> {name} for {zv_duration:duration}"
+          - "turn <zv_the> {name} on for {zv_duration:duration}"
+          - "switch on <zv_the> {name} for {zv_duration:duration}"
+          - "run <zv_the> {name} for {zv_duration:duration}"
+          - "open <zv_the> {name} for {zv_duration:duration}"
+        slots:
+          action: "on"
+      - sentences:
+          - "turn off <zv_the> {name} for {zv_duration:duration}"
+          - "turn <zv_the> {name} off for {zv_duration:duration}"
+          - "switch off <zv_the> {name} for {zv_duration:duration}"
+          - "close <zv_the> {name} for {zv_duration:duration}"
+        slots:
+          action: "off"
+
+  # 5. Weather forecast -----------------------------------------------------------
+  ZVoiceWeather:
+    data:
+      - sentences:
+          - "<zv_what_is> the (weather|forecast) [like] [today|outside|now|right now|for today]"
+          - "how is the weather [today|outside]"
+          - "how's the weather [today|outside]"
+          - "<zv_what_is> today's (weather|forecast)"
+          - "what's it like outside"
+          - "<zv_what_is> the weather going to be [like] today"
+        slots:
+          day: today
+          question: summary
+      - sentences:
+          - "<zv_what_is> the (weather|forecast) [going to be] [like] (tomorrow|for tomorrow)"
+          - "<zv_what_is> tomorrow's (weather|forecast)"
+          - "<zv_what_is> the weather (going to be|gonna be) [like] tomorrow"
+          - "how's the weather tomorrow"
+        slots:
+          day: tomorrow
+          question: summary
+      - sentences:
+          - "(will|is) it [going to] rain [today]"
+          - "is it gonna rain [today]"
+          - "do I need an umbrella [today]"
+          - "is rain (expected|forecast) [today]"
+        slots:
+          day: today
+          question: rain
+      - sentences:
+          - "(will|is) it [going to] rain tomorrow"
+          - "is it gonna rain tomorrow"
+          - "do I need an umbrella tomorrow"
+          - "is rain (expected|forecast) tomorrow"
+        slots:
+          day: tomorrow
+          question: rain
+
+  # 6. Spoken reminders -----------------------------------------------------------
+  ZVoiceReminder:
+    data:
+      - sentences:
+          - "remind me to {zv_task:task} in {zv_duration:duration}"
+          - "remind me in {zv_duration:duration} to {zv_task:task}"
+          - "set a reminder (to|for) {zv_task:task} in {zv_duration:duration}"
+          - "in {zv_duration:duration} remind me to {zv_task:task}"
+      - sentences:
+          - "remind me to {zv_task:task} at {zv_time:time}"
+          - "remind me at {zv_time:time} to {zv_task:task}"
+          - "set a reminder (to|for) {zv_task:task} at {zv_time:time}"
+          - "at {zv_time:time} remind me to {zv_task:task}"
+
+  ZVoiceReminderList:
+    data:
+      - sentences:
+          - "what are my reminders"
+          - "what reminders do I have"
+          - "(list|read) [me] my reminders"
+          - "do I have any reminders"
+
+  ZVoiceReminderCancel:
+    data:
+      - sentences:
+          - "(cancel|delete|remove) <zv_the> reminder"
+      - sentences:
+          - "(cancel|delete|remove) <zv_the> reminder (to|about) {zv_task:task}"
+      - sentences:
+          - "(cancel|delete|remove) all [of] <zv_the> reminders"
+          - "(cancel|delete|remove) <zv_the> reminders"
+        slots:
+          all: "yes"
+
+  # 6b. Alarms ------------------------------------------------------------------
+  ZVoiceAlarmSet:
+    data:
+      - sentences:
+          - "wake me [up] {zv_time:time}"
+        slots:
+          wake: "yes"
+      - sentences:
+          - "set (a|an|the|my) [repeating|recurring|new] alarm {zv_time:time}"
+          - "set alarm {zv_time:time}"
+          - "(create|make) (a|an) alarm {zv_time:time}"
+
+  ZVoiceAlarmStop:
+    data:
+      - sentences:
+          - "stop"
+          - "stop <zv_the> alarm"
+          - "dismiss <zv_the> alarm"
+          - "alarm off"
+          - "(I'm|I am) (up|awake)"
+        slots:
+          command: stop
+      - sentences:
+          - "snooze"
+          - "snooze <zv_the> alarm"
+        slots:
+          command: snooze
+      - sentences:
+          - "snooze [<zv_the> alarm] for {zv_duration:duration}"
+        slots:
+          command: snooze
+
+  ZVoiceAlarmCancel:
+    data:
+      - sentences:
+          - "(cancel|delete|remove) <zv_the> alarm"
+      - sentences:
+          - "(cancel|delete|remove) <zv_the> alarm (for|at) {zv_time:time}"
+          - "(cancel|delete|remove) <zv_the> {zv_time:time} alarm"
+      - sentences:
+          - "(cancel|delete|remove) all [of] <zv_the> alarms"
+          - "(cancel|delete|remove) <zv_the> alarms"
+        slots:
+          all: "yes"
+
+  ZVoiceAlarmList:
+    data:
+      - sentences:
+          - "what alarms do I have"
+          - "what are my alarms"
+          - "(what time|when) is my alarm [set] [for]"
+          - "(list|read) [me] my alarms"
+          - "do I have any alarms [set]"
+          - "is my alarm set"
+
+  # 7. Find my phone ------------------------------------------------------------
+  ZVoiceFindPhone:
+    data:
+      - sentences:
+          - "(find|ring|locate) my (phone|cell|cell phone|mobile)"
+          - "(where is|where's) my (phone|cell|cell phone|mobile)"
+          - "I can't find my phone"
+          - "I (lost|can't find) my phone"
+      - sentences:
+          - "(find|ring|locate) {zv_person:person} (phone|cell|cell phone|mobile)"
+          - "(where is|where's) {zv_person:person} (phone|cell|cell phone|mobile)"
+
+  # 8. Media transport and sleep timer ---------------------------------------------
+  ZVoiceMediaControl:
+    data:
+      - sentences:
+          - "pause"
+          - "pause <zv_the> (music|song|track|playback|audio|podcast|radio)"
+          - "pause it"
+        slots:
+          command: pause
+      - sentences:
+          - "resume"
+          - "unpause"
+          - "resume <zv_the> (music|song|track|playback|audio|podcast|radio)"
+          - "continue (playing|the music)"
+        slots:
+          command: resume
+      - sentences:
+          - "next"
+          - "next (song|track)"
+          - "skip [this] [song|track]"
+          - "play <zv_the> next (song|track)"
+        slots:
+          command: next
+      - sentences:
+          - "previous"
+          - "previous (song|track)"
+          - "go back [a song|a track|one song]"
+          - "play <zv_the> previous (song|track)"
+          - "last song"
+        slots:
+          command: previous
+      - sentences:
+          - "stop <zv_the> (music|playback|audio|podcast|radio)"
+          - "stop playing"
+        slots:
+          command: stop
+
+  ZVoiceWhatsPlaying:
+    data:
+      - sentences:
+          - "<zv_what_is> playing"
+          - "what song is (this|playing)"
+          - "what is this song"
+          - "what's this song"
+          - "(who is|who's) (this|singing|playing) [song]"
+          - "who sings this [song]"
+          - "what am I listening to"
+
+  ZVoiceSleepTimer:
+    data:
+      - sentences:
+          - "stop playing in {zv_duration:duration}"
+          - "stop <zv_the> (music|playback|audio|podcast|radio) in {zv_duration:duration}"
+          - "(set|start) a sleep timer for {zv_duration:duration}"
+          - "sleep timer [for] {zv_duration:duration}"
+          - "turn off <zv_the> music in {zv_duration:duration}"
+
+  ZVoiceMediaMove:
+    data:
+      - sentences:
+          - "(move|transfer|send) <zv_the> (music|song|audio|this|it) to <zv_the> {area}"
+          - "play (this|it|the music|this song) in <zv_the> {area} [instead]"
+        slots:
+          mode: move
+      - sentences:
+          - "also play (this|it|the music) in <zv_the> {area}"
+          - "play (this|it|the music) in <zv_the> {area} (too|as well)"
+          - "add <zv_the> {area} [speaker|speakers] [to <zv_the> music]"
+        slots:
+          mode: join
+      - sentences:
+          - "play (this|it|the music) (everywhere|in every room|on all [the] speakers)"
+        slots:
+          mode: everywhere
+
+  # 9. Shopping and grocery list ----------------------------------------------------
+  ZVoiceListAdd:
+    data:
+      - sentences:
+          - "(add|put) {zv_item:item} (on|to|onto) <zv_the> {zv_list_alias:list_alias}"
+          - "(add|put) {zv_item:item} on <zv_the> list"
+          - "I need to buy {zv_item:item}"
+
+  ZVoiceListRead:
+    data:
+      - sentences:
+          - "<zv_what_is> on <zv_the> {zv_list_alias:list_alias}"
+          - "(read|tell me) <zv_the> {zv_list_alias:list_alias}"
+          - "read [me|out] <zv_the> {zv_list_alias:list_alias}"
+          - "what do (I|we) need [to buy] [from the store]"
+          - "<zv_what_is> on <zv_the> list"
+
+lists:
+  zv_fan_speed:
+    values:
+      - in: "(low|slow|one|1|lowest|minimum)"
+        out: low
+      - in: "(medium|med|mid|half|half speed|two|2|middle)"
+        out: medium
+      - in: "(high|fast|max|maximum|full|full speed|three|3|highest)"
+        out: high
+  zv_volume_level:
+    range:
+      from: 0
+      to: 10
+  zv_list_alias:
+    values:
+      - in: "(grocery|groceries|shopping) [list]"
+        out: shopping
+  zv_duration:
+    wildcard: true
+  zv_time:
+    wildcard: true
+  zv_task:
+    wildcard: true
+  zv_person:
+    wildcard: true
+  zv_item:
+    wildcard: true
+
+expansion_rules:
+  zv_the: "[the|my|our]"
+  zv_what_is: "(what is|what's|whats|what are)"
