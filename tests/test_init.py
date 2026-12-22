@@ -93,8 +93,17 @@ async def home(hass: HomeAssistant, tmp_path: Path) -> dict:
     )
     await _entity(hass, "light.kitchen_lamp", "off", area_id=kitchen.id)
     await _entity(hass, "light.bedroom_lamp", "on", area_id=bedroom.id, brightness=100)
-    await _entity(hass, "fan.bedroom_fan", "on", area_id=bedroom.id, percentage=33)
-    await _entity(hass, "fan.kitchen_fan", "off", area_id=kitchen.id)
+    await _entity(
+        hass,
+        "fan.bedroom_fan",
+        "on",
+        area_id=bedroom.id,
+        percentage=33,
+        supported_features=1,
+    )
+    await _entity(
+        hass, "fan.kitchen_fan", "off", area_id=kitchen.id, supported_features=1
+    )
     await _entity(hass, "switch.porch_light", "off")
     await _entity(
         hass,
@@ -676,3 +685,88 @@ async def test_users_own_phrases(hass: HomeAssistant, home: dict) -> None:
     assert await _say(hass, "crank the bedroom fan") == "Set Bedroom Fan to high."
     # z-voice's own sentences still work alongside.
     assert await _say(hass, "set the bedroom fan to low") == "Set Bedroom Fan to low."
+
+
+MASTER_PHRASES = [
+    "set the master fan to high",
+    "set the master fan high",
+    "set  master fan to high",
+    "master fan high",
+]
+
+
+@pytest.mark.parametrize("text", MASTER_PHRASES)
+@pytest.mark.parametrize(
+    ("setup", "entity_id", "spoken_name"),
+    [
+        ("named", "fan.master_fan", "Master Fan"),
+        ("longer_name", "fan.master_bedroom_fan", "Master Bedroom Fan"),
+        ("by_room", "fan.ceiling_fan", "Ceiling Fan"),
+    ],
+)
+async def test_partial_fan_names(
+    hass: HomeAssistant,
+    home: dict,
+    text: str,
+    setup: str,
+    entity_id: str,
+    spoken_name: str,
+) -> None:
+    """Short phrases and partial names, as people actually say them."""
+    master = ar.async_get(hass).async_create("Master Bedroom")
+    await _entity(
+        hass,
+        entity_id,
+        "on",
+        area_id=None if setup == "named" else master.id,
+        friendly_name=spoken_name,
+        supported_features=1,
+    )
+    assert await _say(hass, text) == f"Set {spoken_name} to high."
+    call = home["calls"]["fan.set_percentage"][-1]
+    assert call.data == {"entity_id": [entity_id], "percentage": 100}
+
+
+async def test_fan_preset_modes(hass: HomeAssistant, home: dict) -> None:
+    """Fans with named modes instead of percentages."""
+    calls = async_mock_service(hass, "fan", "set_preset_mode")
+    await _entity(
+        hass,
+        "fan.office_fan",
+        "on",
+        friendly_name="Office Fan",
+        supported_features=8,
+        preset_modes=["Sleep", "Normal", "Turbo"],
+    )
+    assert await _say(hass, "set the office fan to high") == "Set Office Fan to high."
+    assert calls[-1].data == {"entity_id": "fan.office_fan", "preset_mode": "Turbo"}
+    assert await _say(hass, "office fan low") == "Set Office Fan to low."
+    assert calls[-1].data["preset_mode"] == "Sleep"
+
+
+async def test_partial_room_lights_and_timed(
+    hass: HomeAssistant, home: dict, no_wait
+) -> None:
+    master = ar.async_get(hass).async_create("Master Bedroom")
+    await _entity(
+        hass, "light.ceiling", "on", area_id=master.id, friendly_name="Ceiling"
+    )
+    assert await _say(hass, "dim the master lights") == "Dimmed the master lights."
+    call = home["calls"]["light.turn_on"][-1]
+    assert call.data == {"entity_id": ["light.ceiling"], "brightness_step_pct": -25}
+
+    await _entity(
+        hass,
+        "switch.master_fan_plug",
+        "off",
+        area_id=master.id,
+        friendly_name="Fan Plug",
+    )
+    speech = await _say(hass, "turn on the master fan plug for 10 minutes")
+    assert speech == "Turned Fan Plug on for 10 minutes."
+
+
+async def test_partial_name_not_found(hass: HomeAssistant, home: dict) -> None:
+    assert await _say(hass, "set the garage fan to high") == (
+        "I couldn't find anything called garage."
+    )

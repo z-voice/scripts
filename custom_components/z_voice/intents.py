@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Any
 
 import voluptuous as vol
 
+from homeassistant.components.fan import FanEntityFeature
 from homeassistant.components.homeassistant.exposed_entities import async_should_expose
 from homeassistant.components.media_player import MediaPlayerEntityFeature
 from homeassistant.const import ATTR_ENTITY_ID, STATE_ON, STATE_PAUSED, STATE_PLAYING
@@ -60,8 +61,11 @@ from .helpers import (
     Origin,
     active_media_player,
     area_entities,
+    entity_area_id,
     find_area,
     friendly_name,
+    fuzzy_entities,
+    query_words,
     resolve_origin,
     satellite_media_player,
 )
@@ -142,8 +146,11 @@ class ZVoiceIntentHandler(intent.IntentHandler):
         area: str | None = None,
         use_origin_area: bool = True,
         ask_if_many: str | None = None,
+        query: str | None = None,
     ) -> list[State]:
         """Match exposed entities by name or area, defaulting to the satellite's room."""
+        if query and name is None and area is None and query_words(query, domains):
+            return self._match_query(intent_obj, origin, domains, query, ask_if_many)
         constraints = intent.MatchTargetsConstraints(
             name=name,
             area_name=area,
@@ -166,6 +173,31 @@ class ZVoiceIntentHandler(intent.IntentHandler):
                 raise SpeakError(ask_if_many)
         return result.states
 
+    def _match_query(
+        self,
+        intent_obj: intent.Intent,
+        origin: Origin,
+        domains: set[str],
+        query: str,
+        ask_if_many: str | None,
+    ) -> list[State]:
+        """Match by spoken words that may be only part of a name or room."""
+        found = fuzzy_entities(intent_obj.hass, query, domains, intent_obj.assistant)
+        spoken = re.sub(r"^(the|my|our) ", "", query.strip(), flags=re.I)
+        if not found:
+            raise SpeakError(f"I couldn't find anything called {spoken}.")
+        if len(found) > 1 and origin.area_id:
+            here = [
+                s
+                for s in found
+                if entity_area_id(intent_obj.hass, s.entity_id) == origin.area_id
+            ]
+            found = here or found
+        if len(found) > 1 and ask_if_many:
+            names = join_words([friendly_name(s, s.entity_id) for s in found[:4]])
+            raise SpeakError(f"Which one: {names}?")
+        return found
+
     @staticmethod
     def reply(intent_obj: intent.Intent, speech: str) -> intent.IntentResponse:
         """Build a response that says `speech`."""
@@ -177,6 +209,41 @@ class ZVoiceIntentHandler(intent.IntentHandler):
 # --- 1. Fan speed presets -----------------------------------------------------
 
 _FAN_SPEEDS = {"low": CONF_FAN_LOW, "medium": CONF_FAN_MEDIUM, "high": CONF_FAN_HIGH}
+_PRESET_WORDS = {
+    "low": (
+        "low",
+        "slow",
+        "quiet",
+        "silent",
+        "sleep",
+        "night",
+        "1",
+        "speed 1",
+        "level 1",
+    ),
+    "medium": ("medium", "mid", "middle", "normal", "2", "speed 2", "level 2"),
+    "high": (
+        "high",
+        "fast",
+        "max",
+        "maximum",
+        "turbo",
+        "strong",
+        "boost",
+        "3",
+        "speed 3",
+        "level 3",
+    ),
+}
+
+
+def _preset_for(modes: list[str], speed: str) -> str | None:
+    """Pick the fan preset mode that means low, medium or high."""
+    for word in _PRESET_WORDS[speed]:
+        for mode in modes:
+            if str(mode).lower().strip() == word:
+                return mode
+    return None
 
 
 class FanSpeedHandler(ZVoiceIntentHandler):
@@ -192,6 +259,7 @@ class FanSpeedHandler(ZVoiceIntentHandler):
             vol.Required("speed"): vol.In(list(_FAN_SPEEDS)),
             vol.Optional("name"): _OPTIONAL_STRING,
             vol.Optional("area"): _OPTIONAL_STRING,
+            vol.Optional("query"): _OPTIONAL_STRING,
         }
 
     async def async_handle_intent(
@@ -208,15 +276,36 @@ class FanSpeedHandler(ZVoiceIntentHandler):
             name=_slot(slots, "name"),
             area=_slot(slots, "area"),
             ask_if_many="Which fan?",
+            query=_slot(slots, "query"),
         )
         percentage = int(self.option(_FAN_SPEEDS[speed]))
-        await intent_obj.hass.services.async_call(
-            "fan",
-            "set_percentage",
-            {ATTR_ENTITY_ID: [s.entity_id for s in fans], "percentage": percentage},
-            blocking=True,
-            context=intent_obj.context,
-        )
+        by_percentage: list[str] = []
+        for fan in fans:
+            features = int(fan.attributes.get("supported_features", 0) or 0)
+            if features & FanEntityFeature.SET_SPEED:
+                by_percentage.append(fan.entity_id)
+                continue
+            # Some fans only have named modes, such as "Low" or "Turbo".
+            mode = _preset_for(fan.attributes.get("preset_modes") or [], speed)
+            if mode is None:
+                raise SpeakError(
+                    f"{friendly_name(fan, fan.entity_id)} doesn't have a {speed} speed."
+                )
+            await intent_obj.hass.services.async_call(
+                "fan",
+                "set_preset_mode",
+                {ATTR_ENTITY_ID: fan.entity_id, "preset_mode": mode},
+                blocking=True,
+                context=intent_obj.context,
+            )
+        if by_percentage:
+            await intent_obj.hass.services.async_call(
+                "fan",
+                "set_percentage",
+                {ATTR_ENTITY_ID: by_percentage, "percentage": percentage},
+                blocking=True,
+                context=intent_obj.context,
+            )
         names = join_words([friendly_name(s, s.entity_id) for s in fans])
         return self.reply(intent_obj, f"Set {names} to {speed}.")
 
@@ -234,6 +323,7 @@ class FanStepHandler(ZVoiceIntentHandler):
             vol.Required("direction"): vol.In(["up", "down"]),
             vol.Optional("name"): _OPTIONAL_STRING,
             vol.Optional("area"): _OPTIONAL_STRING,
+            vol.Optional("query"): _OPTIONAL_STRING,
         }
 
     async def async_handle_intent(
@@ -250,6 +340,7 @@ class FanStepHandler(ZVoiceIntentHandler):
             name=_slot(slots, "name"),
             area=_slot(slots, "area"),
             ask_if_many="Which fan?",
+            query=_slot(slots, "query"),
         )
         service = "increase_speed" if direction == "up" else "decrease_speed"
         await intent_obj.hass.services.async_call(
@@ -395,6 +486,7 @@ class LightStepHandler(ZVoiceIntentHandler):
             vol.Required("direction"): vol.In(["up", "down"]),
             vol.Optional("name"): _OPTIONAL_STRING,
             vol.Optional("area"): _OPTIONAL_STRING,
+            vol.Optional("query"): _OPTIONAL_STRING,
         }
 
     async def async_handle_intent(
@@ -405,9 +497,17 @@ class LightStepHandler(ZVoiceIntentHandler):
         up = _slot(slots, "direction") == "up"
         name, area = _slot(slots, "name"), _slot(slots, "area")
         origin = resolve_origin(intent_obj.hass, intent_obj)
-        if name is None and area is None and origin.area_id is None:
+        if (
+            name is None
+            and area is None
+            and _slot(slots, "query") is None
+            and origin.area_id is None
+        ):
             raise SpeakError("Which room? Try saying, dim the kitchen lights.")
-        lights = self.match(intent_obj, origin, {"light"}, name=name, area=area)
+        query = _slot(slots, "query")
+        lights = self.match(
+            intent_obj, origin, {"light"}, name=name, area=area, query=query
+        )
         lit = [s for s in lights if s.state == STATE_ON]
         if up:
             targets = lit or lights
@@ -428,6 +528,10 @@ class LightStepHandler(ZVoiceIntentHandler):
         )
         if name:
             what = name
+        elif query:
+            what = "the " + re.sub(r"^(the|my|our) ", "", query, flags=re.I)
+            if not re.search(r"\b(lights?|lamps?|lighting)$", what):
+                what += " lights"
         else:
             area_entry = find_area(intent_obj.hass, area)
             room = area_entry.name if area_entry else (area or origin.area_name)
@@ -459,7 +563,8 @@ class TimedActionHandler(ZVoiceIntentHandler):
     def slot_schema(self) -> dict:
         """Slots."""
         return {
-            vol.Required("name"): cv.string,
+            vol.Optional("name"): _OPTIONAL_STRING,
+            vol.Optional("query"): _OPTIONAL_STRING,
             vol.Required("action"): vol.In(["on", "off"]),
             vol.Required("duration"): cv.string,
         }
@@ -474,6 +579,8 @@ class TimedActionHandler(ZVoiceIntentHandler):
         duration = parse_duration(_slot(slots, "duration"))
         if duration is None:
             raise SpeakError("Sorry, I didn't catch how long.")
+        if _slot(slots, "name") is None and _slot(slots, "query") is None:
+            raise SpeakError("What should I turn on?")
         origin = resolve_origin(hass, intent_obj)
         targets = self.match(
             intent_obj,
@@ -481,6 +588,8 @@ class TimedActionHandler(ZVoiceIntentHandler):
             _TIMED_DOMAINS,
             name=_slot(slots, "name"),
             use_origin_area=False,
+            query=_slot(slots, "query"),
+            ask_if_many="Which one?",
         )
         entity_ids = [s.entity_id for s in targets]
 

@@ -11,22 +11,33 @@ intents:
   ZVoiceFanSpeed:
     data:
       - sentences:
-          - "set <zv_the> {name} [fan] [speed] to {zv_fan_speed:speed} [speed]"
+          - "set <zv_the> {name} [fan] [speed] [to] {zv_fan_speed:speed} [speed]"
           - "turn <zv_the> {name} [fan] (on|up|down) [to] {zv_fan_speed:speed}"
-          - "turn on <zv_the> {name} [fan] (on|to) {zv_fan_speed:speed}"
-          - "put <zv_the> {name} [fan] on {zv_fan_speed:speed}"
+          - "turn on <zv_the> {name} [fan] [on|to] {zv_fan_speed:speed}"
+          - "put <zv_the> {name} [fan] [on|to] {zv_fan_speed:speed}"
+          - "<zv_the> {name} [fan] [on|to] {zv_fan_speed:speed} [speed]"
         requires_context:
           domain: fan
       - sentences:
-          - "set <zv_the> {area} fan [speed] to {zv_fan_speed:speed} [speed]"
+          - "set <zv_the> {area} fan [speed] [to] {zv_fan_speed:speed} [speed]"
           - "turn <zv_the> {area} fan (on|up|down) [to] {zv_fan_speed:speed}"
-          - "turn on <zv_the> {area} fan (on|to) {zv_fan_speed:speed}"
-          - "set <zv_the> fan in <zv_the> {area} to {zv_fan_speed:speed} [speed]"
+          - "turn on <zv_the> {area} fan [on|to] {zv_fan_speed:speed}"
+          - "put <zv_the> {area} fan [on|to] {zv_fan_speed:speed}"
+          - "<zv_the> {area} fan [on|to] {zv_fan_speed:speed} [speed]"
+          - "set <zv_the> fan in <zv_the> {area} [to] {zv_fan_speed:speed} [speed]"
       - sentences:
-          - "set <zv_the> fan [speed] to {zv_fan_speed:speed} [speed]"
+          - "set <zv_the> fan [speed] [to] {zv_fan_speed:speed} [speed]"
           - "turn <zv_the> fan (on|up|down) [to] {zv_fan_speed:speed}"
-          - "turn on <zv_the> fan (on|to) {zv_fan_speed:speed}"
-          - "fan [speed] [to] {zv_fan_speed:speed}"
+          - "turn on <zv_the> fan [on|to] {zv_fan_speed:speed}"
+          - "put <zv_the> fan [on|to] {zv_fan_speed:speed}"
+          - "<zv_the> fan [speed] [on|to] {zv_fan_speed:speed} [speed]"
+      # Part of a name or room: "master fan" for "Master Bedroom Fan".
+      - sentences:
+          - "set <zv_the> {zv_query:query} fan [speed] [to] {zv_fan_speed:speed} [speed]"
+          - "turn <zv_the> {zv_query:query} fan (on|up|down) [to] {zv_fan_speed:speed}"
+          - "turn on <zv_the> {zv_query:query} fan [on|to] {zv_fan_speed:speed}"
+          - "put <zv_the> {zv_query:query} fan [on|to] {zv_fan_speed:speed}"
+          - "{zv_query:query} fan [on|to] {zv_fan_speed:speed} [speed]"
 
   ZVoiceFanStep:
     data:
@@ -56,6 +67,18 @@ intents:
           - "turn <zv_the> {area} fan down"
           - "turn down <zv_the> {area} fan"
           - "slow down <zv_the> {area} fan"
+        slots:
+          direction: down
+      - sentences:
+          - "turn <zv_the> {zv_query:query} fan up"
+          - "turn up <zv_the> {zv_query:query} fan"
+          - "speed up <zv_the> {zv_query:query} fan"
+        slots:
+          direction: up
+      - sentences:
+          - "turn <zv_the> {zv_query:query} fan down"
+          - "turn down <zv_the> {zv_query:query} fan"
+          - "slow down <zv_the> {zv_query:query} fan"
         slots:
           direction: down
       - sentences:
@@ -152,6 +175,11 @@ intents:
         slots:
           direction: down
       - sentences:
+          - "dim <zv_the> {zv_query:query} (lights|light|lamp|lamps|lighting)"
+          - "turn down <zv_the> {zv_query:query} (lights|light|lamp|lamps|lighting)"
+        slots:
+          direction: down
+      - sentences:
           - "brighten <zv_the> [lights|light|lighting]"
           - "turn up <zv_the> (lights|light|lighting)"
           - "turn <zv_the> (lights|light|lighting) up"
@@ -174,6 +202,11 @@ intents:
           domain: light
         slots:
           direction: up
+      - sentences:
+          - "brighten <zv_the> {zv_query:query} (lights|light|lamp|lamps|lighting)"
+          - "turn up <zv_the> {zv_query:query} (lights|light|lamp|lamps|lighting)"
+        slots:
+          direction: up
 
   # 4. Timed device actions -----------------------------------------------------
   ZVoiceTimedAction:
@@ -187,10 +220,19 @@ intents:
         slots:
           action: "on"
       - sentences:
+          - "turn on <zv_the> {zv_query:query} for {zv_duration:duration}"
+          - "run <zv_the> {zv_query:query} for {zv_duration:duration}"
+        slots:
+          action: "on"
+      - sentences:
           - "turn off <zv_the> {name} for {zv_duration:duration}"
           - "turn <zv_the> {name} off for {zv_duration:duration}"
           - "switch off <zv_the> {name} for {zv_duration:duration}"
           - "close <zv_the> {name} for {zv_duration:duration}"
+        slots:
+          action: "off"
+      - sentences:
+          - "turn off <zv_the> {zv_query:query} for {zv_duration:duration}"
         slots:
           action: "off"
 
@@ -447,6 +489,8 @@ lists:
   zv_time:
     wildcard: true
   zv_task:
+    wildcard: true
+  zv_query:
     wildcard: true
   zv_person:
     wildcard: true

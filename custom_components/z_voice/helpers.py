@@ -246,3 +246,70 @@ class TaskTracker:
         for task in list(self._tasks):
             task.cancel()
         self._tasks.clear()
+
+
+_FILLER = {"the", "my", "our", "a", "an", "in", "on", "of", "please"}
+_DOMAIN_WORDS = {
+    "fan": {"fan", "fans"},
+    "light": {"light", "lights", "lighting", "lamp", "lamps"},
+}
+
+
+def _words(text: str | None) -> set[str]:
+    if not text:
+        return set()
+    return set(_normalize(text).replace("-", " ").split())
+
+
+def _same(word: str, words: set[str]) -> bool:
+    """True if `word` is in `words`, ignoring a plural or possessive s."""
+    return word in words or word.rstrip("s") in words or f"{word}s" in words
+
+
+def query_words(query: str | None, domains: set[str]) -> list[str]:
+    """The words in a spoken query that can tell entities apart."""
+    ignore = set(_FILLER)
+    for domain in domains:
+        ignore |= _DOMAIN_WORDS.get(domain, set())
+    return [w for w in _words(query) if w not in ignore]
+
+
+@callback
+def fuzzy_entities(
+    hass: HomeAssistant, query: str, domains: set[str], assistant: str | None
+) -> list[State]:
+    """Entities whose name, aliases, device or room contain every spoken word.
+
+    "master fan" finds "Master Bedroom Fan", and a "Ceiling Fan" in the
+    "Master Bedroom" area, where Home Assistant's exact matching finds nothing.
+    """
+    wanted = query_words(query, domains)
+    if not wanted:
+        return []
+
+    ent_reg = er.async_get(hass)
+    dev_reg = dr.async_get(hass)
+    area_reg = ar.async_get(hass)
+    found = []
+    for domain in domains:
+        for state in hass.states.async_all(domain):
+            if assistant and not async_should_expose(hass, assistant, state.entity_id):
+                continue
+            words = _words(state.attributes.get("friendly_name") or state.name)
+            entry = ent_reg.async_get(state.entity_id)
+            area_id = None
+            if entry is not None:
+                words |= _words(entry.name) | _words(entry.original_name)
+                for alias in entry.aliases or ():
+                    words |= _words(alias)
+                area_id = entry.area_id
+                if entry.device_id and (device := dev_reg.async_get(entry.device_id)):
+                    words |= _words(device.name_by_user) | _words(device.name)
+                    area_id = area_id or device.area_id
+            if area_id and (area := area_reg.async_get_area(area_id)):
+                words |= _words(area.name)
+                for alias in area.aliases or ():
+                    words |= _words(alias)
+            if all(_same(w, words) for w in wanted):
+                found.append(state)
+    return found
